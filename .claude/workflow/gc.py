@@ -20,12 +20,15 @@ so a local default branch that is behind does not make merged work look unmerged
 - STALE: neither, and its last commit is older than --stale-days.
 - ACTIVE: neither, and committed to recently.
 
-SAFE means MERGED or IN DEFAULT, and, if a worktree has it checked out, that worktree has no
-uncommitted or untracked changes and is not locked. `--apply` removes SAFE worktrees
-(`git worktree remove`, never forced) and deletes SAFE branches, after `git worktree prune`
-clears records of worktree folders that no longer exist. It refuses to run at all when every
-worktree's folder looks missing: that means this shell can't see the recorded paths, and a
-prune would drop the records of folders that are still there. It never touches STALE or ACTIVE
+SAFE means MERGED or IN DEFAULT, and, if a worktree has it checked out, that worktree's folder
+can be seen, has no uncommitted or untracked changes and is not locked. A worktree whose folder
+can't be seen (an unplugged drive, a path this shell can't reach) or is no longer a valid
+worktree may still hold uncommitted work, so it and its branch are kept. `--apply` removes SAFE
+worktrees (`git worktree remove`, never forced) and deletes SAFE branches. It runs
+`git worktree prune` first only when every unlocked worktree's folder can be seen; otherwise it
+names the missing folders and leaves their records, because a prune would drop the records of
+folders that may still exist. It refuses to run at all when every worktree's folder looks
+missing: that means this shell can't see the recorded paths. It never touches STALE or ACTIVE
 branches, the default branch, the main checkout, or anything with uncommitted work: those are
 the owner's call, and the report lists them with their last commit.
 """
@@ -91,12 +94,14 @@ def in_default(root: Path, branch: str, default: str) -> bool:
     return tree == git(root, "rev-parse", f"{default}^{{tree}}").strip()
 
 
-def dirty(path: str) -> int:
+def dirty(path: str) -> int | None:
+    """How many uncommitted or untracked paths the worktree at `path` has, or None when that
+    can't be known: its folder can't be seen, or `git status` fails there."""
     if not os.path.isdir(path):
-        return 0
+        return None
     result = subprocess.run(["git", "-C", path, "status", "--porcelain"],
                             capture_output=True, text=True)
-    return len(result.stdout.splitlines()) if result.returncode == 0 else -1
+    return len(result.stdout.splitlines()) if result.returncode == 0 else None
 
 
 def reference(root: Path, default: str) -> str:
@@ -135,7 +140,12 @@ def classify(root: Path, stale_days: int) -> tuple[str, list[dict]]:
             reason = "checked out in the main checkout"
         elif tree and tree["locked"]:
             reason = "worktree is locked"
-        elif tree and dirty(tree["path"]) != 0:
+        elif tree and (tree["prunable"] or not os.path.isdir(tree["path"])):
+            reason = ("worktree folder can't be seen or is no longer a worktree, "
+                      "so its changes can't be checked")
+        elif tree and (changes := dirty(tree["path"])) is None:
+            reason = "worktree's changes can't be checked"
+        elif tree and changes:
             reason = "worktree has uncommitted changes"
         safe = cls in ("MERGED", "IN DEFAULT") and not reason
         rows.append({"branch": name, "class": cls, "age": age, "subject": subject[:60],
@@ -153,12 +163,23 @@ def main() -> int:
     try:
         if args.apply:
             trees = worktrees(root)
-            if len(trees) > 1 and all(w["prunable"] for w in trees):
+            # A locked record is never pruned, so a locked worktree on an unplugged drive is no
+            # reason to skip the prune; its branch is kept anyway.
+            missing = [w["path"] for w in trees
+                       if not w["locked"] and (w["prunable"] or not os.path.isdir(w["path"]))]
+            if len(trees) > 1 and len(missing) == len(trees):
                 print("gc: every worktree's folder looks missing, which usually means this shell "
                       "can't see the paths git recorded (a VM or container). Run gc on the machine "
                       "that created them; nothing was changed.", file=sys.stderr)
                 return 1
-            git(root, "worktree", "prune")
+            if missing:
+                # A prune would drop these records, and the branches below would then look free.
+                print("gc: not pruning, because these worktree folders can't be seen or are "
+                      "no longer valid worktrees: " + ", ".join(missing) + ". If they are gone "
+                      "for good, run `git worktree prune`; until then their branches are kept.",
+                      file=sys.stderr)
+            else:
+                git(root, "worktree", "prune")
         default, rows = classify(root, args.stale_days)
     except RuntimeError as e:
         print(f"gc: {e}", file=sys.stderr)
