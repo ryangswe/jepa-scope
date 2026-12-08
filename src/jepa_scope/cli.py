@@ -94,23 +94,42 @@ def _model_provider(settings: EmbedSettings) -> cache.PretrainedModel:
     return cache.PretrainedModel(settings)
 
 
-def _index(args) -> None:
-    from .indexing import build_or_refresh
+def _index(args) -> int:
+    """Index a folder. Returns 1 when some videos failed for a reason that may pass, so a script or
+    a person sees that the run did not finish. When none could be indexed it exits with a message
+    and the existing index is kept."""
+    from .indexing import RefreshFailed, build_or_refresh
 
     if not args.folder.is_dir():
         raise SystemExit(f"error: {args.folder} is not a folder")
     settings = EmbedSettings.from_args(args)
-    build_or_refresh(
-        args.folder,
-        _model_provider(settings),
-        settings,
-        out=args.out,
-        recursive=args.recursive,
-        patches=args.patches,
-        centre=args.centre,
-        verify=args.verify,
-        log=lambda m: print(m, flush=True),
-    )
+    try:
+        report = build_or_refresh(
+            args.folder,
+            _model_provider(settings),
+            settings,
+            out=args.out,
+            recursive=args.recursive,
+            patches=args.patches,
+            centre=args.centre,
+            verify=args.verify,
+            log=lambda m: print(m, flush=True),
+        )
+    except RefreshFailed as exc:
+        raise SystemExit(f"error: {exc}") from None
+    if report.failed:
+        print(
+            f"error: {_videos(len(report.failed))} failed for a reason that may pass and "
+            f"{'is' if len(report.failed) == 1 else 'are'} not in the index; each video's reason is listed "
+            "above. Fix the cause, which may need other options, and run again",
+            file=sys.stderr,
+        )
+        return 1
+    return 0
+
+
+def _videos(n: int) -> str:
+    return f"{n} video" if n == 1 else f"{n} videos"
 
 
 def _search(args) -> int:
@@ -333,7 +352,7 @@ def main(argv: list[str] | None = None) -> int:
     elif args.cmd == "view":
         _serve(args.latent, args.video, args.port, not args.no_browser)
     elif args.cmd == "index":
-        _index(args)
+        return _index(args)
     elif args.cmd == "search":
         return _search(args)
     return 0

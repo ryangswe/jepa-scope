@@ -16,9 +16,12 @@ index unless the caller gives them.
 One bad file never stops the run: it is reported and listed under ``skipped`` in the index with
 the reason. A file whose content is the problem (too short, too few frames per second, no video
 stream, not decodable) is remembered and not tried again until it changes; other failures (out of
-memory, invalid model output, a read error) are tried again on the next run. The model is reached
-through a provider object (``ModelProvider``) so that a refresh with nothing new to embed never
-loads the weights.
+memory, invalid model output, a read error) are tried again on the next run, and the run reports
+them in ``Report.failed`` so the caller can say it did not finish. A run in which no video could
+be indexed and at least one failed that way raises ``RefreshFailed`` and leaves the existing index
+as it was, because writing an empty one would replace a good index over a passing problem. The
+model is reached through a provider object (``ModelProvider``) so that a refresh with nothing new
+to embed never loads the weights.
 """
 
 from __future__ import annotations
@@ -98,6 +101,10 @@ class ClipSkipped(Exception):
         self.sha256: str | None = None
 
 
+class RefreshFailed(RuntimeError):
+    """No video could be indexed and some failed for a reason that may pass; nothing was written."""
+
+
 @dataclass
 class Report:
     """What one ``build_or_refresh`` run did."""
@@ -108,6 +115,9 @@ class Report:
     # The header's skipped entries: path and reason, plus sha256, size, mtime_ns and jepa_scope
     # (the version) for a skip that is remembered.
     skipped: list[dict[str, Any]] = field(default_factory=list)
+    # The paths among ``skipped`` that failed for a reason that may pass (a read error, out of
+    # memory, a device error); they are tried again on the next run.
+    failed: list[str] = field(default_factory=list)
     embedded: int = 0  # clips embedded in this run
     hashed: int = 0  # files whose SHA-256 was computed in this run
     rebuilt: str | None = None  # why an existing index was rebuilt from scratch, if it was
@@ -396,6 +406,8 @@ def build_or_refresh(
             if exc.remember and exc.sha256 is not None:
                 entry.update(sha256=exc.sha256, size=st.st_size, mtime_ns=st.st_mtime_ns, jepa_scope=__version__)
             report.skipped.append(entry)
+            if not (exc.remember and exc.sha256 is not None):
+                report.failed.append(rel)
             log(f"{prefix}: skipped, {exc}")
             continue
         if clips.embedded > embedded_before:
@@ -416,6 +428,15 @@ def build_or_refresh(
         )
         log(f"{prefix}: {how}, {len(vectors.pooled)} windows")
     report.embedded = clips.embedded
+
+    if not entries and report.failed:
+        kept = f"the existing index {out} was left as it was" if out.exists() else "no index was written"
+        first = next(s["reason"] for s in report.skipped if s["path"] == report.failed[0])
+        raise RefreshFailed(
+            f"no video could be indexed: {len(report.failed)} of {len(videos)} failed for a reason that "
+            f"may pass ({report.failed[0]}: {first}), so {kept}; each video's reason is listed above. "
+            "Fix the cause, which may need other options such as --dtype float32, and run again"
+        )
 
     dim = int(representation["hidden_size"])
     if rows:
