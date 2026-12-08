@@ -180,7 +180,9 @@ fewer frames per second than `--fps`, has no video stream, cannot be decoded, ru
 makes the model produce invalid values is reported, skipped and listed in the index with the
 reason. When the cause is the file's content (too short, too few frames per second, no video
 stream, not decodable), the file is not tried again until it changes, `--verify` is given or
-jepa-scope is upgraded. Any other failure is tried again on the next run.
+jepa-scope is upgraded. Any other failure is tried again on the next run, and the run in which it
+happened exits with status 1 to show that it did not finish. If no video could be indexed and any
+of them failed that way, nothing is written and an existing index is kept as it was.
 
 `jepa-scope search` takes the folder (or the index file) and a query. A query that is a path to
 one of the indexed clips is searched with the vectors already in the index, and so is a file with

@@ -547,6 +547,68 @@ def test_a_transient_failure_is_retried_next_run(folder, run, embeds, monkeypatc
     assert report.embedded == 1
 
 
+def _out_of_memory(monkeypatch, names=None):
+    """Makes embedding fail as a device out of memory would, for every video or only ``names``."""
+    real = indexing.embed_video
+
+    def failing(video, *args, **kwargs):
+        if names is None or Path(video).name in names:
+            raise RuntimeError("MPS backend out of memory")
+        return real(video, *args, **kwargs)
+
+    monkeypatch.setattr(indexing, "embed_video", failing)
+
+
+def test_a_refresh_where_every_video_fails_keeps_the_good_index(folder, run, cache_dir, monkeypatch):
+    run(folder)
+    index_path = folder / indexing.INDEX_NAME
+    good = index_path.read_bytes()
+    shutil.rmtree(cache_dir)  # every clip must be embedded again
+    _out_of_memory(monkeypatch)
+    with pytest.raises(indexing.RefreshFailed, match="left as it was") as caught:
+        run(folder)
+    assert "3 of 4 failed for a reason that may pass" in str(caught.value)
+    assert index_path.read_bytes() == good
+
+
+def test_a_first_run_where_every_video_fails_writes_no_index(folder, run, monkeypatch):
+    _out_of_memory(monkeypatch)
+    with pytest.raises(indexing.RefreshFailed, match="no index was written"):
+        run(folder)
+    assert not (folder / indexing.INDEX_NAME).exists()
+
+
+def test_only_content_failures_still_write_an_empty_index(tmp_path, template, run):
+    # A folder whose videos are all too short has nothing to retry: the empty index is the answer.
+    folder = tmp_path / "short"
+    folder.mkdir()
+    shutil.copyfile(template / SHORT, folder / "a.mp4")
+    report = run(folder)
+    assert report.clips == 0 and report.failed == [] and len(report.skipped) == 1
+    assert (folder / indexing.INDEX_NAME).exists()
+
+
+def test_the_index_command_exits_1_when_some_videos_failed(folder, patched_cli, monkeypatch, capsys):
+    real = indexing.embed_video
+    _out_of_memory(monkeypatch, {GREY})
+    assert cli.main(["index", str(folder), *EMBED_ARGS]) == 1
+    assert "1 video failed for a reason that may pass and is not in the index" in capsys.readouterr().err
+    clips = [c["path"] for c in index_file.load(folder / indexing.INDEX_NAME).header["clips"]]
+    assert clips == [COPY, SQUARE]
+    monkeypatch.setattr(indexing, "embed_video", real)  # the failure passes
+    assert cli.main(["index", str(folder), *EMBED_ARGS]) == 0
+
+
+def test_the_index_command_reports_a_refresh_where_every_video_failed(folder, patched_cli, cache_dir, monkeypatch):
+    assert cli.main(["index", str(folder), *EMBED_ARGS]) == 0
+    good = (folder / indexing.INDEX_NAME).read_bytes()
+    shutil.rmtree(cache_dir)
+    _out_of_memory(monkeypatch)
+    with pytest.raises(SystemExit, match="no video could be indexed"):
+        cli.main(["index", str(folder), *EMBED_ARGS])
+    assert (folder / indexing.INDEX_NAME).read_bytes() == good
+
+
 def test_a_content_failure_is_remembered_with_the_version(folder, run, embeds, monkeypatch):
     report = run(folder)
     short = next(s for s in report.skipped if s["path"] == SHORT)
