@@ -40,7 +40,7 @@ Independently verifiable units, in order. Separate tasks do not imply separate a
 - **Verification:**
   - `<narrow command or manual check>`
 - **Model:** <optional: only when the task needs more than its agent's default, such as
-  `executor` on Opus, and why>
+  `executor` on a stronger model, and why>
 - **Escalate if:** <optional: a condition specific to this task, beyond the executor's own rules>
 - **Parallel with:** <optional: T<n>, ...; the plan then needs the concurrency table>
 
@@ -57,7 +57,10 @@ The execution log lives beside this file, in `<this plan's name>-log.md` (see th
 - **Delivered:** <concise outcome and PRs>
 - **Deviations from the approved plan:** None | <summary>
 - **Follow-ups:** None | <summary>
-- **Review:** <reviewer verdict and where its findings are>
+- **Review:** <reviewer verdict and where its findings are; each Critical or Major finding fixed,
+  with how it was reproduced; and any `Unconfirmed: <title> (tried: <what>)` line>
+- **Checks:** <the checkpoint's check records for the final state: each check's command, exit
+  status and last lines; copy the same block into the PR description>
 - **Missed by:** n/a | <one line per bug this plan fixed that was already on the default branch:
   the check that should have caught it, and the test, rule or review line this plan added; copy
   each line into the PR description>

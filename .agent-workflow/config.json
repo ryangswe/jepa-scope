@@ -1,0 +1,13 @@
+{
+  "claude_md_max_bytes": 14336,
+  "decisions_index_max_bytes": 20000,
+  "decisions_line_max_chars": 250,
+  "branch_guard_exempt": [],
+  "stop_checks": [
+    {
+      "name": "lint",
+      "command": "uv run --no-sync ruff check src tests && uv run --no-sync ruff format --check src tests",
+      "timeout_seconds": 30
+    }
+  ]
+}

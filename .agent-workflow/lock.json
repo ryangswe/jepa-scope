@@ -1,0 +1,23 @@
+{
+  "excluded": [],
+  "files": {
+    ".agent-workflow/check.py": "200c548b806c879e2ae1b239ba569603e8ca281b53966240b7494b6787032890",
+    ".agent-workflow/gc.py": "6c767e280538a78eb1435c0d7362a068e6a763a7c4b40fd84c82ca25044d2f21",
+    ".agent-workflow/hooks/guard-default-branch.py": "952bef51f86e6e6340ce3eac789220cb7a1c700a41d7765662e4a0a6e6b376ee",
+    ".agent-workflow/hooks/stop-checks.py": "b29b055b959fc25138f98009f046de41063980fb2dddf3e35ec4bf3dba9b1ce7",
+    ".agent-workflow/review-checklists.md": "8bc0f9f2c2694c25cefc30ad028148c08b01b246ed835cbc10bcb18e2bf0aef6",
+    ".claude/agents/architect.md": "e8ed5404252d53101a668691c2f2c7ec0bd335c265c150861229887002c614cd",
+    ".claude/agents/executor.md": "ef1ebb56fd8302c4741ca4ef61eb42566298c7d8d4b86de3c8beb140d90d8c8b",
+    ".claude/agents/explore.md": "3afae9856a116d7ec4074cbe093f082bb98877fee97cad04751104454cee18c7",
+    ".claude/agents/planner.md": "e3ee894156ee5dfde9c1fd297b8ecc4fdf388ed0d8f725403939bd805acfe935",
+    ".claude/agents/reviewer.md": "3f7c1e7031c6ef0ba40f6a7b208d1bcc588ec44468e67cf4969c8bb861d0185a",
+    ".claude/rules/unattended-agent-prs.md": "4c0ad5c8722175d3d2169501fa503df6c168ec4ac9e08c4719b5165071c46e4c",
+    ".claude/skills/checkpoint/SKILL.md": "daa8e440c3898d4389370c225fad86691e49d03dc2f2d31701f21c56fa0ca5c9",
+    ".claude/skills/gc/SKILL.md": "854215d72c75d4095183fcfb9b53679abd61e8cb834adfb0d273589fb5fd97d9",
+    ".claude/skills/handoff/SKILL.md": "83c450c7472a3114d7a6763885bdb2179411119fd24a914b9864439c33940108",
+    ".claude/skills/parallel-work/SKILL.md": "48ae61fc4d0a693add7ecc702c046e7883bdc42fe5bbccc25408bd7ba9940a41",
+    "docs/plans/_template.md": "2788d82c3d3a55e8a068e961ac36bd6bb04ddf24541a5ea26122b0695841f730"
+  },
+  "kit": "64dcec4 2026-12-10",
+  "level": "full"
+}

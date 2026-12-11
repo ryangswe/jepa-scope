@@ -1,7 +1,6 @@
 ---
 name: handoff
 description: End a session so a fresh one can pick the work up — record where things stand in the repository (the plan, decisions, a commit), push, and print a short starting prompt that points there. Use when the owner asks for a handoff, is stopping for the day mid-task, is switching topic, or the session has grown long (around 300–400k tokens) or a context-size warning shows.
-argument-hint: "What will the next session be used for?"
 ---
 
 # Handoff
@@ -34,7 +33,7 @@ size, offer this skill at the next natural break.
 3. **Record it where it belongs.** Write each fact once, in the place that matches how long it
    stays true; point at existing plans, issues, PRs and commits instead of copying them.
    - **A decision a later session could reopen** that is not recorded yet: add it now, per
-     `CLAUDE.md` (index line and detail entry).
+     the instructions file (index line and detail entry).
    - **With a plan:** update its `Status:` line, tick finished tasks, and add one log entry: what
      was done, what was learned, and the **next step** as one concrete action (a command, a file
      and function, a question to settle). Keep the active list in `docs/plans/README.md` in step.
@@ -57,7 +56,8 @@ size, offer this skill at the next natural break.
 5. **Print the starting prompt** in one code block, at most ten lines, for the owner to paste into
    a new session:
    - repository and branch;
-   - the model and effort the role runs on, from its agent file or the lead line in `CLAUDE.md`;
+   - the model and effort the role runs on, from its agent file or the lead line in the instructions
+     file;
    - where to read: the plan and its section, the role's handoff file, or the handoff commit by
      its short hash;
    - the next step, in one line;
@@ -82,8 +82,8 @@ size, offer this skill at the next natural break.
 
 ## Keep it cheap to retire
 
-A session whose plans are current can be retired at any moment. Keep plan `Status:` lines and
-logs current at each closeout (`CLAUDE.md` "Close out"), not only at handoff, so the final
+A session whose plans are current can be retired at any moment. Keep plan `Status:` lines and logs
+current at each closeout (the instructions file's "Close out"), not only at handoff, so the final
 handoff is a small edit made while the cache is warm.
 
 Do not hand off what needs no handoff. If the work is finished and merged, or nothing is in

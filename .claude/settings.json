@@ -6,9 +6,32 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-default-branch.py\"",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.agent-workflow/hooks/guard-default-branch.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\"",
             "timeout": 15,
             "statusMessage": "Checking branch before edit"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.agent-workflow/hooks/stop-checks.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" baseline",
+            "timeout": 180,
+            "statusMessage": "Checking the Stop checks' baseline"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.agent-workflow/hooks/stop-checks.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" stop",
+            "timeout": 180,
+            "statusMessage": "Running the Stop checks"
           }
         ]
       }
@@ -25,6 +48,9 @@
       "Read(**/.env.local)",
       "Read(**/.env.*.local)",
       "Read(**/.env.production)"
+    ],
+    "ask": [
+      "Edit(**/.agent-workflow/**)"
     ]
   }
 }
