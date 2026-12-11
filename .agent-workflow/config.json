@@ -6,7 +6,7 @@
   "stop_checks": [
     {
       "name": "lint",
-      "command": "uv run --no-sync ruff check src tests && uv run --no-sync ruff format --check src tests",
+      "command": ".venv/bin/ruff check src tests && .venv/bin/ruff format --check src tests",
       "timeout_seconds": 30
     }
   ]

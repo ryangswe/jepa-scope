@@ -78,15 +78,15 @@ The Week 1 plan's cap was $25; it spent about $1.65.
 now its plan lived only in the conversation that produced it. The owner asked for the plan to be
 written down and for the same written workflow used in their other projects.
 
-**Decision.** The repository uses the workflow kit (github.com/ryangswe/agent-workflow, first
-named claude-workflow) at the **full** level: a committed `.claude/` with the planner, architect,
+**Decision.** The repository uses the workflow kit (github.com/ryangswe/agent-workflow, first named
+claude-workflow) at the **full** level: a committed `.claude/` with the planner, architect,
 executor, reviewer and Explore agents, the checkpoint, handoff and parallel-work skills, and a
 branch guard. It also has this decisions record, plans in `docs/plans/`, and a workflow check
 keeping them consistent, which CI runs. The kit's managed files are updated with `workflow-kit
-sync`; `CLAUDE.md` and these docs are the repository's own. On 2026-12-10 a kit sync moved the
-kit's own files (the lock, config, branch guard, workflow check, `gc.py` and review checklists)
-from `.claude/` to `.agent-workflow/`, so the check is now `.agent-workflow/check.py`. The owner approved publishing the process files, `docs/roadmap.md`
-and this record in the public repository.
+sync`; `CLAUDE.md` and these docs are the repository's own. On 2026-12-10 a kit sync moved the kit's
+own files (the lock, config, branch guard, workflow check, `gc.py` and review checklists) from
+`.claude/` to `.agent-workflow/`, so the check is now `.agent-workflow/check.py`. The owner approved
+publishing the process files, `docs/roadmap.md` and this record in the public repository.
 
 **Rejected.**
 - *The light level.* It has no plans or planner, and this is a multi-session programme.
