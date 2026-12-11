@@ -55,7 +55,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       # CLAUDE.md budget, decisions index format, skills and the plans' active list.
-      - run: python3 .claude/workflow/check.py
+      - run: python3 .agent-workflow/check.py
 
   viewer-and-wheel:
     name: Viewer and wheel

@@ -908,12 +908,12 @@ flowchart LR
   entries; document the CLI, the index file, the two index locations, the clip-length limit, the
   format and output versions and the trajectory view for outside readers; record the T0, T5 and
   T9 numbers as anecdotes; compress the log into the completion summary with its lesson or
-  `NO_ENTRY`; run `python3 .claude/workflow/check.py`.
+  `NO_ENTRY`; run `python3 .agent-workflow/check.py`.
 - **Success criteria:**
   - The workflow check passes; the roadmap's "Next" names Weeks 5 and 6; the plan is `Done` and
     off the active list.
 - **Verification:**
-  - `python3 .claude/workflow/check.py`; `rg -n 'jepa-scope.index' README.md docs`.
+  - `python3 .agent-workflow/check.py`; `rg -n 'jepa-scope.index' README.md docs`.
 - **Escalate if:**
   - none expected.
 

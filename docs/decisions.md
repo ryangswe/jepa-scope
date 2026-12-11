@@ -12,7 +12,7 @@ architecture, contracts, security and privacy posture, licensing, or an alternat
 and rejected. **Not an entry:** experiment results, details settled inside an approved plan, and
 anything the code already shows.
 
-**Format and budget** (checked by `.claude/workflow/check.py`):
+**Format and budget** (checked by `.agent-workflow/check.py`):
 - `- YYYY-MM-DD — <decision>`, newest first under its theme, at most 250 characters (aim for about
   150).
 - Each detail entry opens with `**Status:**` `live, indexed`, `live, not indexed`, `superseded by

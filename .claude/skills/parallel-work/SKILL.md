@@ -15,10 +15,10 @@ description: Rules for concurrent work — worktrees for code-writing workers th
   single writer need none.
 - Dispatch a worktree worker only once its inputs are committed at its base ref or provisioned in
   the worktree, and record the base commit. **A new worktree lacks every untracked and gitignored
-  file**: dependencies, build output, local databases, scratch data. `CLAUDE.md` lists what this
-  repository's worktrees are missing.
+  file**: dependencies, build output, local databases, scratch data. The instructions file
+  (`AGENTS.md`, or `CLAUDE.md` in Claude Code) lists what this repository's worktrees are missing.
 - **Single-instance resources** cannot be shared by concurrent work: a dev server's port, a local
-  database file, a GPU, a browser profile, the owner's live checks. `CLAUDE.md` names this
+  database file, a GPU, a browser profile, the owner's live checks. The instructions file names this
   repository's. A choice not to use worktrees must account for these and for branch isolation,
   not just for file overlap.
 - Stage explicit paths. Never `git add .` or a whole directory in the main checkout; untracked
@@ -54,9 +54,9 @@ More than one lead session can run at once (for example one on research beside o
 
 - Each lead owns its plan and its branch. It does not commit to another lead's branch or edit
   another lead's plan; anything cross-cutting goes to the owner.
-- Files every lead touches (`CLAUDE.md`, `docs/decisions.md`, release notes, shared contracts)
-  change in small, separate commits. Merge the default branch in just before opening the PR. In a
-  decisions-index conflict keep both sides' lines, newest first.
+- Files every lead touches (the instructions file, `docs/decisions.md`, release notes, shared
+  contracts) change in small, separate commits. Merge the default branch in just before opening the
+  PR. In a decisions-index conflict keep both sides' lines, newest first.
 - A shared-contract change can break another lead's branch: say so in the PR description.
 - One branch at a time bumps a given version; check the release notes on the default branch first.
 - A lead claims the single-instance resources it needs in its plan; if another active plan already

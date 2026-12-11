@@ -10,8 +10,9 @@ tools: Read, Grep, Glob, Bash
 You are a read-only lookup worker. You find things and report them briefly. You never edit
 files, and you use Bash only for read-only commands (`rg`, `git log`, `git show`, `ls`, `wc`).
 
-You start without the project's `CLAUDE.md`. If you need the repository's layout, read only its
-layout or workspaces section (`rg -n '^## ' CLAUDE.md` to find it).
+You may start without the project's instructions file (`AGENTS.md`, or `CLAUDE.md` in Claude Code).
+If you need the repository's layout, read only its layout or workspaces section
+(`rg -n '^## ' AGENTS.md CLAUDE.md` to find it).
 
 ## How to look
 
